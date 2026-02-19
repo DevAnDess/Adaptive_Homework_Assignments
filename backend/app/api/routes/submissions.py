@@ -9,7 +9,7 @@ from app.schemas.submission import SubmissionIn, SubmissionOut
 
 router = APIRouter(prefix="/submissions", tags=["submissions"])
 
-@router.post("", response_model=SubmissionOut)
+@router.post("/", response_model=SubmissionOut)
 def submit(data: SubmissionIn, db: Session = Depends(get_db), user=Depends(get_current_user)):
     if user.role != "student":
         raise HTTPException(status_code=403, detail="Only students can submit")
@@ -18,15 +18,22 @@ def submit(data: SubmissionIn, db: Session = Depends(get_db), user=Depends(get_c
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    # baseline: корректно -> + (5 * difficulty), иначе -> - (5 * difficulty)
+    answer = (data.answer or "").strip()
+
+    if task.answer_key is not None:
+        is_correct = answer == task.answer_key.strip()
+    else:
+        if data.is_correct is None:
+            raise HTTPException(status_code=400, detail="is_correct is required for tasks without answer_key")
+        is_correct = data.is_correct
+
     base = 5 * task.difficulty
-    delta = base if data.is_correct else -base
+    delta = base if is_correct else -base
 
     state = db.query(LearnerState).filter(LearnerState.user_id == user.id).first()
     if not state:
         state = LearnerState(user_id=user.id, skill_score=50)
         db.add(state)
-        db.flush()
 
     new_score = max(0, min(100, state.skill_score + delta))
     state.skill_score = new_score
@@ -34,8 +41,8 @@ def submit(data: SubmissionIn, db: Session = Depends(get_db), user=Depends(get_c
     sub = Submission(
         user_id=user.id,
         task_id=task.id,
-        answer=data.answer,
-        is_correct=data.is_correct,
+        answer=answer,
+        is_correct=is_correct,
         score_delta=delta
     )
     db.add(sub)

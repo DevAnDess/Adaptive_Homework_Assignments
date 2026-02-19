@@ -13,3 +13,10 @@ class TaskCreateIn(BaseModel):
     body: str
     difficulty: int  # 1..3
     topic: str = "general"
+
+class TaskCreateIn(BaseModel):
+    title: str
+    body: str
+    difficulty: int
+    topic: str = "general"
+    answer_key: Optional[str] = None
