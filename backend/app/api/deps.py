@@ -2,7 +2,7 @@ from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt, JWTError
 from sqlalchemy.orm import Session
-
+from fastapi import HTTPException
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.models.user import User
@@ -29,4 +29,15 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
 
+    return user
+
+
+def require_teacher(user=Depends(get_current_user)):
+    if user.role != "teacher":
+        raise HTTPException(status_code=403, detail="Only teachers")
+    return user
+
+def require_student(user=Depends(get_current_user)):
+    if user.role != "student":
+        raise HTTPException(status_code=403, detail="Only students")
     return user

@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from typing import Optional
 
 class TaskOut(BaseModel):
     id: int
@@ -6,3 +7,9 @@ class TaskOut(BaseModel):
     body: str
     difficulty: int
     topic: str
+
+class TaskCreateIn(BaseModel):
+    title: str
+    body: str
+    difficulty: int  # 1..3
+    topic: str = "general"

@@ -7,7 +7,7 @@ from app.models.user import User
 from app.models.task import Task
 from app.models.learner_state import LearnerState
 from app.models.submission import Submission
-
+from app.api.routes import auth, tasks, submissions, progress, teacher
 app = FastAPI(title="Adaptive Homework API")
 
 @app.on_event("startup")
@@ -26,3 +26,4 @@ app.include_router(auth.router)
 app.include_router(tasks.router)
 app.include_router(submissions.router)
 app.include_router(progress.router)
+app.include_router(teacher.router)
